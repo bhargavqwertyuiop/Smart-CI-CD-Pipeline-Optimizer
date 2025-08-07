@@ -1,0 +1,142 @@
+# Smart CI/CD Pipeline Optimizer Configuration
+
+# Database Configuration
+database:
+  type: "sqlite"  # Options: sqlite, postgresql
+  host: "localhost"
+  port: 5432
+  name: "cicd_optimizer.db"
+  user: "${DB_USER:-optimizer}"
+  password: "${DB_PASSWORD:-}"
+
+# Redis Configuration (for caching and queuing)
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: "${REDIS_PASSWORD:-}"
+
+# CI/CD Platform Integrations
+integrations:
+  github:
+    enabled: true
+    token: "${GITHUB_TOKEN:-}"
+    webhooks:
+      enabled: true
+      secret: "${GITHUB_WEBHOOK_SECRET:-}"
+  
+  gitlab:
+    enabled: false
+    url: "${GITLAB_URL:-https://gitlab.com}"
+    token: "${GITLAB_TOKEN:-}"
+  
+  jenkins:
+    enabled: false
+    url: "${JENKINS_URL:-}"
+    username: "${JENKINS_USER:-}"
+    token: "${JENKINS_TOKEN:-}"
+  
+  kubernetes:
+    enabled: true
+    config_path: "${KUBECONFIG:-~/.kube/config}"
+    namespace: "cicd-runners"
+
+# Machine Learning Configuration
+ml:
+  models:
+    build_time_prediction:
+      type: "random_forest"  # Options: random_forest, xgboost, neural_network
+      retrain_interval: 24  # hours
+      features:
+        - "commit_count"
+        - "file_changes"
+        - "test_count"
+        - "dependencies_changed"
+        - "code_complexity"
+        - "historical_duration"
+        - "time_of_day"
+        - "day_of_week"
+    
+    resource_optimization:
+      type: "linear_regression"
+      features:
+        - "cpu_usage"
+        - "memory_usage"
+        - "build_complexity"
+        - "parallel_jobs"
+
+# Auto-scaling Configuration
+autoscaling:
+  enabled: true
+  providers:
+    kubernetes:
+      min_replicas: 1
+      max_replicas: 10
+      target_cpu_utilization: 70
+      scale_up_cooldown: 300  # seconds
+      scale_down_cooldown: 900  # seconds
+    
+    aws:
+      enabled: false
+      instance_types: ["t3.medium", "t3.large", "c5.large"]
+      min_instances: 1
+      max_instances: 20
+    
+    gcp:
+      enabled: false
+      machine_types: ["e2-medium", "e2-standard-2", "c2-standard-4"]
+
+# Monitoring and Alerting
+monitoring:
+  prometheus:
+    enabled: true
+    port: 9090
+    metrics_path: "/metrics"
+  
+  grafana:
+    enabled: true
+    url: "${GRAFANA_URL:-http://localhost:3000}"
+    api_key: "${GRAFANA_API_KEY:-}"
+  
+  alerts:
+    build_time_threshold: 1800  # seconds (30 minutes)
+    queue_length_threshold: 20
+    failure_rate_threshold: 0.15  # 15%
+
+# Optimization Strategies
+optimization:
+  strategies:
+    parallel_execution:
+      enabled: true
+      max_parallel_jobs: 4
+    
+    caching:
+      enabled: true
+      cache_dependencies: true
+      cache_build_artifacts: true
+      cache_test_results: true
+    
+    intelligent_scheduling:
+      enabled: true
+      prioritize_critical_builds: true
+      batch_similar_builds: true
+    
+    resource_allocation:
+      enabled: true
+      dynamic_resource_allocation: true
+      resource_prediction: true
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+  cors_origins: ["http://localhost:3000", "http://localhost:8080"]
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/optimizer.log"
+  max_size: "10MB"
+  backup_count: 5

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart CI/CD Pipeline Optimizer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .card {
+            @apply bg-white rounded-lg shadow-md p-6 border border-gray-200;
+        }
+        .metric-card {
+            @apply bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg p-6 shadow-lg;
+        }
+        .metric-card.success {
+            @apply from-green-500 to-green-600;
+        }
+        .metric-card.warning {
+            @apply from-yellow-500 to-yellow-600;
+        }
+        .metric-card.danger {
+            @apply from-red-500 to-red-600;
+        }
+        .sidebar {
+            @apply w-64 bg-gray-800 text-white min-h-screen fixed left-0 top-0 z-10;
+        }
+        .main-content {
+            @apply ml-64 min-h-screen bg-gray-50;
+        }
+        .nav-item {
+            @apply px-6 py-3 hover:bg-gray-700 cursor-pointer transition-colors duration-200 flex items-center;
+        }
+        .nav-item.active {
+            @apply bg-blue-600;
+        }
+        .status-indicator {
+            @apply inline-block w-3 h-3 rounded-full mr-2;
+        }
+        .status-green { @apply bg-green-500; }
+        .status-yellow { @apply bg-yellow-500; }
+        .status-red { @apply bg-red-500; }
+        .status-gray { @apply bg-gray-500; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="p-6 border-b border-gray-700">
+            <h1 class="text-xl font-bold">
+                <i class="fas fa-cogs mr-2"></i>
+                CI/CD Optimizer
+            </h1>
+        </div>
+        <nav class="mt-6">
+            <div class="nav-item active" data-section="dashboard">
+                <i class="fas fa-tachometer-alt mr-3"></i>
+                Dashboard
+            </div>
+            <div class="nav-item" data-section="pipelines">
+                <i class="fas fa-project-diagram mr-3"></i>
+                Pipelines
+            </div>
+            <div class="nav-item" data-section="recommendations">
+                <i class="fas fa-lightbulb mr-3"></i>
+                Recommendations
+            </div>
+            <div class="nav-item" data-section="scaling">
+                <i class="fas fa-expand-arrows-alt mr-3"></i>
+                Auto-scaling
+            </div>
+            <div class="nav-item" data-section="models">
+                <i class="fas fa-brain mr-3"></i>
+                ML Models
+            </div>
+            <div class="nav-item" data-section="metrics">
+                <i class="fas fa-chart-line mr-3"></i>
+                Metrics
+            </div>
+            <div class="nav-item" data-section="config">
+                <i class="fas fa-cog mr-3"></i>
+                Configuration
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200 p-6">
+            <div class="flex justify-between items-center">
+                <h2 id="page-title" class="text-2xl font-semibold text-gray-800">Dashboard</h2>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <span id="system-status" class="status-indicator status-green"></span>
+                        <span class="text-sm text-gray-600">System Status</span>
+                    </div>
+                    <button id="refresh-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="p-6">
+            <!-- Metrics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="metric-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm opacity-90">Total Optimizations</p>
+                            <p id="total-optimizations" class="text-3xl font-bold">-</p>
+                        </div>
+                        <i class="fas fa-rocket text-4xl opacity-50"></i>
+                    </div>
+                </div>
+                <div class="metric-card success">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm opacity-90">Time Saved</p>
+                            <p id="time-saved" class="text-3xl font-bold">-</p>
+                            <p class="text-sm opacity-75">minutes</p>
+                        </div>
+                        <i class="fas fa-clock text-4xl opacity-50"></i>
+                    </div>
+                </div>
+                <div class="metric-card warning">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm opacity-90">Cost Saved</p>
+                            <p id="cost-saved" class="text-3xl font-bold">-</p>
+                            <p class="text-sm opacity-75">USD</p>
+                        </div>
+                        <i class="fas fa-dollar-sign text-4xl opacity-50"></i>
+                    </div>
+                </div>
+                <div class="metric-card danger">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm opacity-90">Active Runners</p>
+                            <p id="active-runners" class="text-3xl font-bold">-</p>
+                        </div>
+                        <i class="fas fa-server text-4xl opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="card">
+                    <h3 class="text-lg font-semibold mb-4">Build Time Trends</h3>
+                    <canvas id="build-time-chart"></canvas>
+                </div>
+                <div class="card">
+                    <h3 class="text-lg font-semibold mb-4">Resource Utilization</h3>
+                    <canvas id="resource-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <h3 class="text-lg font-semibold mb-4">Recent Optimizations</h3>
+                <div id="recent-activity" class="space-y-3">
+                    <!-- Activity items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Pipelines Section -->
+        <div id="pipelines-section" class="p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold">Pipeline Analysis</h3>
+                <button id="analyze-pipeline-btn" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">
+                    <i class="fas fa-plus mr-2"></i>
+                    Analyze Pipeline
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Pipeline List -->
+                <div class="lg:col-span-2">
+                    <div class="card">
+                        <h4 class="text-lg font-semibold mb-4">Monitored Pipelines</h4>
+                        <div id="pipelines-list" class="space-y-3">
+                            <!-- Pipeline items will be populated here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pipeline Details -->
+                <div class="card">
+                    <h4 class="text-lg font-semibold mb-4">Pipeline Details</h4>
+                    <div id="pipeline-details">
+                        <p class="text-gray-500">Select a pipeline to view details</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations Section -->
+        <div id="recommendations-section" class="p-6 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold">Optimization Recommendations</h3>
+                <div class="flex space-x-2">
+                    <select id="priority-filter" class="border rounded-lg px-3 py-2">
+                        <option value="">All Priorities</option>
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                    <select id="strategy-filter" class="border rounded-lg px-3 py-2">
+                        <option value="">All Strategies</option>
+                        <option value="parallel_execution">Parallel Execution</option>
+                        <option value="intelligent_caching">Caching</option>
+                        <option value="resource_optimization">Resource Optimization</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="recommendations-list" class="space-y-4">
+                <!-- Recommendations will be populated here -->
+            </div>
+        </div>
+
+        <!-- Scaling Section -->
+        <div id="scaling-section" class="p-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Scaling Status -->
+                <div class="card">
+                    <h4 class="text-lg font-semibold mb-4">Auto-scaling Status</h4>
+                    <div id="scaling-status">
+                        <!-- Scaling status will be populated here -->
+                    </div>
+                </div>
+                
+                <!-- Manual Scaling -->
+                <div class="card">
+                    <h4 class="text-lg font-semibold mb-4">Manual Scaling</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Provider</label>
+                            <select id="scale-provider" class="w-full border rounded-lg px-3 py-2">
+                                <option value="kubernetes">Kubernetes</option>
+                                <option value="aws">AWS</option>
+                                <option value="gcp">GCP</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Target Count</label>
+                            <input type="number" id="scale-target" class="w-full border rounded-lg px-3 py-2" min="1" max="20" value="2">
+                        </div>
+                        <button id="manual-scale-btn" class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">
+                            Scale Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Models Section -->
+        <div id="models-section" class="p-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Model Status -->
+                <div class="card">
+                    <h4 class="text-lg font-semibold mb-4">ML Models Status</h4>
+                    <div id="models-status">
+                        <!-- Model status will be populated here -->
+                    </div>
+                </div>
+                
+                <!-- Model Actions -->
+                <div class="card">
+                    <h4 class="text-lg font-semibold mb-4">Model Management</h4>
+                    <div class="space-y-4">
+                        <button id="retrain-models-btn" class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600">
+                            <i class="fas fa-sync-alt mr-2"></i>
+                            Retrain Models
+                        </button>
+                        <div>
+                            <h5 class="font-medium mb-2">Test Prediction</h5>
+                            <textarea id="test-build-data" class="w-full border rounded-lg px-3 py-2 h-32" placeholder='{"repository": "example/repo", "test_count": 50, "file_changes": 10}'></textarea>
+                            <button id="test-prediction-btn" class="w-full mt-2 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">
+                                Test Prediction
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Prediction Results -->
+            <div id="prediction-results" class="card mt-6 hidden">
+                <h4 class="text-lg font-semibold mb-4">Prediction Results</h4>
+                <div id="prediction-output"></div>
+            </div>
+        </div>
+
+        <!-- Metrics Section -->
+        <div id="metrics-section" class="p-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Metrics Collection -->
+                <div class="card">
+                    <h4 class="text-lg font-semibold mb-4">Metrics Collection</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Repositories</label>
+                            <textarea id="repo-list" class="w-full border rounded-lg px-3 py-2 h-20" placeholder="owner/repo1&#10;owner/repo2"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Days to Collect</label>
+                            <input type="number" id="collection-days" class="w-full border rounded-lg px-3 py-2" value="7" min="1" max="90">
+                        </div>
+                        <button id="collect-metrics-btn" class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">
+                            Collect Metrics
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Metrics Summary -->
+                <div class="card">
+                    <h4 class="text-lg font-semibold mb-4">Metrics Summary</h4>
+                    <div id="metrics-summary">
+                        <!-- Metrics summary will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Detailed Charts -->
+            <div class="card">
+                <h4 class="text-lg font-semibold mb-4">Detailed Analytics</h4>
+                <canvas id="detailed-metrics-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Configuration Section -->
+        <div id="config-section" class="p-6 hidden">
+            <div class="card">
+                <h4 class="text-lg font-semibold mb-4">System Configuration</h4>
+                <div id="config-editor">
+                    <textarea id="config-text" class="w-full border rounded-lg px-3 py-2 h-96 font-mono text-sm"></textarea>
+                    <div class="mt-4 flex space-x-2">
+                        <button id="save-config-btn" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">
+                            Save Configuration
+                        </button>
+                        <button id="reload-config-btn" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">
+                            Reload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Analyze Pipeline Modal -->
+    <div id="analyze-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                <h3 class="text-lg font-semibold mb-4">Analyze Pipeline</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Repository</label>
+                        <input type="text" id="modal-repository" class="w-full border rounded-lg px-3 py-2" placeholder="owner/repository">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Branch</label>
+                        <input type="text" id="modal-branch" class="w-full border rounded-lg px-3 py-2" value="main">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Days to Analyze</label>
+                        <input type="number" id="modal-days" class="w-full border rounded-lg px-3 py-2" value="30" min="1" max="90">
+                    </div>
+                </div>
+                <div class="mt-6 flex space-x-3">
+                    <button id="modal-analyze-btn" class="flex-1 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">
+                        Analyze
+                    </button>
+                    <button id="modal-cancel-btn" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notifications" class="fixed top-4 right-4 z-50 space-y-2">
+        <!-- Notifications will be added here -->
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
